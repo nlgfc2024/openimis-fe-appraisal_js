@@ -68,7 +68,7 @@ function AppraisalTabPanel({
         />
       )}
       <Grid container className={`${classes.tableTitle} ${classes.tabs}`}>
-        <Tabs value={tab} onChange={(e, value) => setTab(value)} TabIndicatorProps={{ style: { display: "none" } }}>
+        <Tabs value={tab} onChange={(e, value) => setTab(value)} classes={{ indicator: classes.hiddenTabIndicator }}>
           {APPRAISAL_TABS.map((value) => (
             <Tab
               key={value}
@@ -85,7 +85,6 @@ function AppraisalTabPanel({
           <DecisionPanel
             appraisal={appraisal}
             items={items}
-            documents={appraisal.documents}
             documentsComplete={appraisal.documentsComplete}
             onOpenDocuments={() => setTab(TAB_DOCUMENTS)}
             canDecide={canScreen}
@@ -122,7 +121,9 @@ function AppraisalTabPanel({
         />
       )}
       {tab === TAB_RETURNS && <ReturnsTable returns={appraisal.returns} />}
-      {tab === TAB_HISTORY && <AppraisalHistory history={appraisal.history} items={items} documents={appraisal.documents} />}
+      {tab === TAB_HISTORY && (
+        <AppraisalHistory history={appraisal.history} items={items} documents={appraisal.documents} />
+      )}
     </Paper>
   );
 }

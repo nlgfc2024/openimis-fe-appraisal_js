@@ -179,7 +179,9 @@
     "invalid_value": "This value can't be scored for this indicator.",
     "round_not_configured": "The programme is no longer configured for this round.",
     "not_configured": "The desk appraisal configuration is invalid; ask an administrator to fix it.",
-    "own_change": "A change can't be approved by the officer who asked for it."
+    "own_change": "A change can't be approved by the officer who asked for it.",
+    "outside_quotas": "Some scored applicants match no group, so they can't be shortlisted. Add their group to the configuration, or reopen them and decide again.",
+    "individual_field_in_use": "An applicant already has other data in the field the outcome is written to; set another shortlist field in the configuration."
   },
   "emptyLabel": " ",
   "summary": {
@@ -387,5 +389,33 @@
     "reason": "Reason",
     "reasonHelp": "Why the decision is being corrected; it is kept with the appraisal.",
     "required": "Give the reason for reopening."
+  },
+  "historyField": {
+    "stage": "Stage",
+    "status": "Status",
+    "eligibility": "Eligibility",
+    "score": "Score",
+    "rank": "Rank",
+    "system_result": "System answer",
+    "system_points": "System points",
+    "basis": "Based on",
+    "basis_changed": "Application changed",
+    "officer_result": "Officer's answer",
+    "officer_points": "Officer's points",
+    "evidence": "Evidence",
+    "comment": "Comment",
+    "decided_at": "Decided on",
+    "reviewed_at": "Reviewed on",
+    "previous_status": "Status before the return",
+    "reason": "Reason",
+    "action_required": "Action required",
+    "returned_at": "Returned on",
+    "resubmitted_at": "Resubmitted on",
+    "resubmission_note": "Resubmission note",
+    "kind": "Kind",
+    "requested_at": "Asked on",
+    "outcome": "Outcome",
+    "is_open": "Open",
+    "document": "Document"
   }
 }

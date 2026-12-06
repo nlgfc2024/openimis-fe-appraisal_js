@@ -26,8 +26,10 @@ const useAppraisalStyles = makeStyles((theme) => ({
     color: theme.palette.primary.main,
   },
   tabs: { display: "flex", alignItems: "center" },
-  selectedTab: { borderBottom: `4px solid ${theme.palette.primary.contrastText}` },
-  unselectedTab: { borderBottom: "4px solid transparent" },
+  selectedTab: { borderBottom: `${theme.spacing(0.5)}px solid ${theme.palette.primary.contrastText}` },
+  unselectedTab: { borderBottom: `${theme.spacing(0.5)}px solid transparent` },
+  // The selected tab is marked by its border instead of the moving indicator
+  hiddenTabIndicator: { display: "none" },
   primaryButton: theme.dialog.primaryButton,
   secondaryButton: theme.dialog.secondaryButton,
   muted: { color: theme.palette.text.secondary },
