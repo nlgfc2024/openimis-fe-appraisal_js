@@ -98,7 +98,6 @@ export const REF_APPLICANT_DOCUMENTS = "msrEtl.ApplicantDocuments";
 
 export const EMPTY_VALUE = "\u2014";
 
-// The location type of a city, which the shortlist splits places by (backend shortlist.location_type default)
 // Ranked appraisals shown per page on the shortlist screen
 export const RANKING_PAGE_SIZE = 50;
 

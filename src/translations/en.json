@@ -167,7 +167,9 @@
     "reason_required": "Say why the decision is being corrected.",
     "invalid_value": "This value can't be scored for this indicator.",
     "round_not_configured": "The programme is no longer configured for this round.",
-    "not_configured": "The desk appraisal configuration is invalid; ask an administrator to fix it."
+    "not_configured": "The desk appraisal configuration is invalid; ask an administrator to fix it.",
+    "outside_quotas": "Some scored applicants match no group, so they can't be shortlisted. Add their group to the configuration, or reopen them and decide again.",
+    "individual_field_in_use": "An applicant already has other data in the field the outcome is written to; set another shortlist field in the configuration."
   },
   "emptyLabel": " ",
   "summary": {
