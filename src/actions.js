@@ -69,9 +69,8 @@ export const APPROVALS_QUERY = `query AppraisalApprovals($programme: String!, $r
 
 export const REPORT_QUERY = `query AppraisalReport($programme: String!, $round: String) {
   appraisalReport(programme: $programme, round: $round) {
-    programme round total
+    programme round total appraisalsAwaiting
     byStatus { key count }
-    byStage { key count }
     byCity { city places total eligible ineligible clarification scored shortlisted }
     breakdowns { key label counts { key count } }
     documents { incomplete outstanding toReview rejected }

@@ -7,7 +7,8 @@ export const RIGHT_APPRAISAL_SCORE = 220003;
 export const RIGHT_APPRAISAL_SHORTLIST = 220004;
 export const RIGHT_APPRAISAL_REVIEW_DOCUMENTS = 220005;
 export const RIGHT_APPRAISAL_RETURN = 220006;
-export const RIGHT_APPRAISAL_APPROVE = 220007;
+// tasks_management's right to search tasks (gql_task_search_perms), needed to open the approval task
+export const RIGHT_TASK_SEARCH = 191001;
 
 // The backend GraphQL connection of appraisals
 export const GQL_APPRAISAL_QUERY = "appraisal";

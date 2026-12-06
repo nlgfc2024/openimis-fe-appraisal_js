@@ -178,7 +178,8 @@
     "reason_required": "Say why the decision is being corrected.",
     "invalid_value": "This value can't be scored for this indicator.",
     "round_not_configured": "The programme is no longer configured for this round.",
-    "not_configured": "The desk appraisal configuration is invalid; ask an administrator to fix it."
+    "not_configured": "The desk appraisal configuration is invalid; ask an administrator to fix it.",
+    "own_change": "A change can't be approved by the officer who asked for it."
   },
   "emptyLabel": " ",
   "summary": {
@@ -266,7 +267,8 @@
     "roundOption": "{programme} {round} ({count, plural, one {# appraisal} other {# appraisals}})",
     "roundCurrent": "{programme} {round}, the configured round ({count, plural, one {# appraisal} other {# appraisals}})",
     "scoreConfirmTitle": "Score {programme} {round}?",
-    "scoreConfirmMessage": "Every eligible or scored application of the round is scored again from its answers. Values an officer corrected are kept."
+    "scoreConfirmMessage": "Every eligible or scored application of the round is scored again from its answers. Values an officer corrected are kept.",
+    "groupCount": "{group} {shortlisted} of {ranked}"
   },
   "documents": {
     "reviewed": "Reviewed by",
@@ -347,8 +349,8 @@
     "applications": "Applications",
     "eligible": "Eligible",
     "shortlisted": "Shortlisted",
-    "awaitingTotal": "Awaiting action",
-    "byCity": "By city",
+    "awaitingTotal": "Appraisals awaiting action",
+    "byGroup": "By group",
     "city": "Group",
     "places": "Places",
     "total": "Applications",

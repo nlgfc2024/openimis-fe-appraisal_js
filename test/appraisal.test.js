@@ -8,7 +8,6 @@ const {
   formatPoints,
   scoreProblem,
   shortlistRun,
-  countsByKey,
   describeChanges,
   describeShortlistGroups,
   humanize,
@@ -128,23 +127,20 @@ test("approvals and report helpers", () => {
         { group: null, ranked: 3, shortlisted: 3 },
       ],
       "All",
+      ({ group, shortlisted, ranked }) => `${group} ${shortlisted}/${ranked}`,
     ),
-    "Blantyre 1 of 2, All 3 of 3",
+    "Blantyre 1/2, All 3/3",
   );
-  assert.deepStrictEqual(countsByKey([{ key: "SCORED", count: 3 }]), { SCORED: 3 });
-  assert.deepStrictEqual(countsByKey(null), {});
   assert.strictEqual(humanize("digital_ict"), "Digital ict");
   assert.strictEqual(humanize(""), "");
 });
 
 test("awaitingPoints lists the score items without points that count", () => {
-  const items = [
-    { key: "a", points: "15.00" },
-    { key: "b", points: null },
-    { key: "c" },
-    { key: "d", points: "0.00" },
-  ];
-  assert.deepStrictEqual(awaitingPoints(items).map((item) => item.key), ["b", "c"]);
+  const items = [{ key: "a", points: "15.00" }, { key: "b", points: null }, { key: "c" }, { key: "d", points: "0.00" }];
+  assert.deepStrictEqual(
+    awaitingPoints(items).map((item) => item.key),
+    ["b", "c"],
+  );
   assert.deepStrictEqual(awaitingPoints(undefined), []);
 });
 

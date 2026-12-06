@@ -165,7 +165,9 @@ function ShortlistPanel({ programme, round, rounds = [], onChange, onDone }) {
           description={formatMessageWithValues("shortlist.proposed", {
             shortlisted: approval.summary.shortlisted,
             ranked: approval.summary.ranked,
-            groups: describeShortlistGroups(approval.summary.groups, formatMessage("shortlist.overall")),
+            groups: describeShortlistGroups(approval.summary.groups, formatMessage("shortlist.overall"), (values) =>
+              formatMessageWithValues("shortlist.groupCount", values),
+            ),
           })}
         />
       )}

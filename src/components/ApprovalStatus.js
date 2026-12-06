@@ -1,4 +1,5 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { Button, Grid, Typography } from "@material-ui/core";
 import {
   WarningBox,
@@ -10,8 +11,15 @@ import {
 } from "@openimis/fe-core";
 import { useIntl } from "react-intl";
 
-import { APPRAISAL_MODULE_NAME, APPROVAL_FAILED, APPROVAL_PENDING, TASK_ROUTE_REF } from "../constants";
+import {
+  APPRAISAL_MODULE_NAME,
+  APPROVAL_FAILED,
+  APPROVAL_PENDING,
+  RIGHT_TASK_SEARCH,
+  TASK_ROUTE_REF,
+} from "../constants";
 import useAppraisalStyles from "../styles";
+import { refusalCode } from "../util/appraisal";
 
 function ApprovalStatus({ approval, description }) {
   const classes = useAppraisalStyles();
@@ -19,7 +27,14 @@ function ApprovalStatus({ approval, description }) {
   const history = useHistory();
   const intl = useIntl();
   const { formatMessage, formatMessageWithValues } = useTranslations(APPRAISAL_MODULE_NAME, modulesManager);
+  const rights = useSelector((state) => state.core?.user?.i_user?.rights ?? []);
   if (!approval) return null;
+  // The task screen is for task users; others only see that the change waits
+  const canOpenTask = !!approval.taskId && rights.includes(RIGHT_TASK_SEARCH);
+  // A failed approval keeps the backend's refusal, e.g. "appraisal.shortlist_changed: ..."; word it like the others
+  const outcome = refusalCode(approval.outcome)
+    ? formatMessage(`refusal.${refusalCode(approval.outcome)}`)
+    : approval.outcome;
   const date = (value) => formatDateTimeFromISO(modulesManager, intl, value);
   const openTask = () => historyPush(modulesManager, history, TASK_ROUTE_REF, [approval.taskId]);
 
@@ -27,14 +42,14 @@ function ApprovalStatus({ approval, description }) {
     return (
       <Grid container alignItems="center" className={classes.item}>
         <WarningBox
-          xs={approval.taskId ? 9 : 12}
+          xs={canOpenTask ? 9 : 12}
           title={formatMessageWithValues("approval.pending", {
             user: approval.requestedBy,
             date: date(approval.requestedAt),
           })}
           description={description || formatMessage("approval.pendingHelp")}
         />
-        {approval.taskId && (
+        {canOpenTask && (
           <Grid item xs={3} className={classes.item}>
             <Button fullWidth color="primary" variant="outlined" onClick={openTask}>
               {formatMessage("action.openTask")}
@@ -52,7 +67,7 @@ function ApprovalStatus({ approval, description }) {
       {formatMessageWithValues(`approval.${approval.status}`, {
         user: approval.decidedBy,
         date: date(approval.decidedAt),
-        outcome: approval.outcome,
+        outcome,
       })}
     </Typography>
   );

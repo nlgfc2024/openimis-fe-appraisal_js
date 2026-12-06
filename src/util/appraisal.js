@@ -168,20 +168,20 @@ export function isAwaitingApproval(approval) {
   return approval?.status === APPROVAL_PENDING;
 }
 
-/** Shortlist groups as one line, e.g. "Blantyre 1 of 2, Zomba 1 of 1"; overall is the label for no city. */
-export function describeShortlistGroups(groups, overall) {
+/** Shortlist groups as one line, e.g. "Blantyre 1 of 2, Zomba 1 of 1": formatCount({group, shortlisted, ranked})
+ * words each group (a translation), overall labels the places outside the groups. */
+export function describeShortlistGroups(groups, overall, formatCount) {
   return (groups || [])
-    .map((group) => `${groupLabel(group.group) ?? overall} ${group.shortlisted} of ${group.ranked}`)
+    .map((group) =>
+      formatCount({ group: groupLabel(group.group) ?? overall, shortlisted: group.shortlisted, ranked: group.ranked }),
+    )
     .join(", ");
-}
-
-/** Report counts [{key, count}] as {key: count}. */
-export function countsByKey(counts) {
-  return Object.fromEntries((counts || []).map(({ key, count }) => [key, count]));
 }
 
 /** An application's coded answer for display, e.g. "digital_ict" as "Digital ict". */
 export function humanize(value) {
-  const text = String(value ?? "").replace(/_/g, " ").trim();
+  const text = String(value ?? "")
+    .replace(/_/g, " ")
+    .trim();
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }

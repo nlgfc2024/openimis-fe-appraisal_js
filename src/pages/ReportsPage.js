@@ -5,14 +5,14 @@ import RefreshIcon from "@material-ui/icons/Refresh";
 import {
   Helmet,
   ProgressOrError,
+  SelectInput,
   Table,
-  TextInput,
   useGraphqlQuery,
   useModulesManager,
   useTranslations,
 } from "@openimis/fe-core";
 
-import { LATEST_ROUND_QUERY, REPORT_QUERY } from "../actions";
+import { APPRAISAL_ROUNDS_QUERY, LATEST_ROUND_QUERY, REPORT_QUERY } from "../actions";
 import StatCard from "../components/StatCard";
 import {
   APPRAISAL_MODULE_NAME,
@@ -57,16 +57,14 @@ function ReportsPage() {
   const rights = useSelector((state) => state.core?.user?.i_user?.rights ?? []);
   const allowed = rights.includes(RIGHT_APPRAISAL_VIEW) && isAppraisalConfigured(modulesManager);
   const latest = useGraphqlQuery(LATEST_ROUND_QUERY, {}, { skip: !allowed });
+  const rounds = useGraphqlQuery(APPRAISAL_ROUNDS_QUERY, {}, { skip: !allowed }).data?.appraisalRounds || [];
   const [selection, setSelection] = useState({ programme: "", round: "" });
-  const [draft, setDraft] = useState(selection);
 
   useEffect(() => {
-    const node = latest.data?.appraisal?.edges?.[0]?.node;
-    if (node && !selection.programme) {
-      setSelection({ programme: node.programme, round: node.round });
-      setDraft({ programme: node.programme, round: node.round });
-    }
-  }, [latest.data]);
+    // The configured round first, else the latest round with appraisals, as on the shortlist screen
+    const choice = rounds.find((r) => r.configured) || latest.data?.appraisal?.edges?.[0]?.node;
+    if (choice && !selection.programme) setSelection({ programme: choice.programme, round: choice.round });
+  }, [latest.data, rounds.length]);
 
   const { isLoading, error, data, refetch } = useGraphqlQuery(
     REPORT_QUERY,
@@ -75,10 +73,6 @@ function ReportsPage() {
   );
   if (!allowed) return null;
   const report = data?.appraisalReport;
-  // The round is applied when a field is left, not on every keystroke
-  const apply = () => {
-    if (draft.programme !== selection.programme || draft.round !== selection.round) setSelection(draft);
-  };
   const sum = (key) => (report?.byCity || []).reduce((total, city) => total + (city[key] || 0), 0);
   const awaiting = REPORT_AWAITING.map((key) => ({ key, count: report?.awaiting?.[key] ?? 0 }));
   const notGiven = (value) => humanize(value) || formatMessage("report.notGiven");
@@ -96,17 +90,22 @@ function ReportsPage() {
           </Tooltip>
         </Grid>
         <Grid container className={classes.item}>
-          {["programme", "round"].map((field) => (
-            <Grid key={field} item xs={12} sm={6} md={3} className={classes.item}>
-              <TextInput
-                module={APPRAISAL_MODULE_NAME}
-                label={`appraisal.${field}`}
-                value={draft[field]}
-                onChange={(value) => setDraft({ ...draft, [field]: value })}
-                onBlur={apply}
-              />
-            </Grid>
-          ))}
+          <Grid item xs={12} md={6} className={classes.item}>
+            <SelectInput
+              module={APPRAISAL_MODULE_NAME}
+              label="shortlist.round"
+              value={selection.programme && selection.round ? selection : null}
+              options={rounds.map((option) => ({
+                value: { programme: option.programme, round: option.round },
+                label: formatMessageWithValues(option.configured ? "shortlist.roundCurrent" : "shortlist.roundOption", {
+                  programme: option.programme,
+                  round: option.round,
+                  count: option.appraisals,
+                }),
+              }))}
+              onChange={(value) => value && setSelection(value)}
+            />
+          </Grid>
         </Grid>
       </Paper>
       <ProgressOrError progress={isLoading && !report} error={error} />
@@ -122,14 +121,10 @@ function ReportsPage() {
               <StatCard md={3} label={formatMessage("report.applications")} value={report.total} />
               <StatCard md={3} label={formatMessage("report.eligible")} value={sum("eligible")} />
               <StatCard md={3} label={formatMessage("report.shortlisted")} value={sum("shortlisted")} />
-              <StatCard
-                md={3}
-                label={formatMessage("report.awaitingTotal")}
-                value={awaiting.reduce((total, row) => total + row.count, 0)}
-              />
+              <StatCard md={3} label={formatMessage("report.awaitingTotal")} value={report.appraisalsAwaiting} />
             </Grid>
           </Grid>
-          <Section title={formatMessage("report.byCity")} md={12}>
+          <Section title={formatMessage("report.byGroup")} md={12}>
             <Table
               module={APPRAISAL_MODULE_NAME}
               headers={["report.city", "report.places", ...REPORT_CITY_COLUMNS.map((key) => `report.${key}`)]}
