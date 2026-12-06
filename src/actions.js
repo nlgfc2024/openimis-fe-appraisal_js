@@ -32,7 +32,7 @@ export function fetchAppraisals(params) {
   return graphql(formatPageQueryWithCount(GQL_APPRAISAL_QUERY, params, APPRAISAL_LIST_PROJECTION), SEARCH_APPRAISALS);
 }
 
-// The ranking also needs the applicant's location up to the city, and the last shortlist run (jsonExt)
+// The ranking also needs the group each appraisal was ranked in (shortlistGroup) and the last shortlist run (jsonExt)
 const RANKING_PROJECTION = [
   ...APPRAISAL_LIST_PROJECTION.filter((field) => !field.startsWith("individual")),
   "jsonExt",
