@@ -43,7 +43,7 @@ function AppraisalTabPanel({
   return (
     <Paper className={classes.paper}>
       <Grid container className={`${classes.tableTitle} ${classes.tabs}`}>
-        <Tabs value={tab} onChange={(e, value) => setTab(value)} TabIndicatorProps={{ style: { display: "none" } }}>
+        <Tabs value={tab} onChange={(e, value) => setTab(value)} classes={{ indicator: classes.hiddenTabIndicator }}>
           {APPRAISAL_TABS.map((value) => (
             <Tab
               key={value}
