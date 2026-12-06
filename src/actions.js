@@ -65,7 +65,7 @@ export const APPRAISAL_QUERY = `query AppraisalDetail($id: ID) {
     edges { node {
       id uuid programme round stage status eligibility score rank koboId submissionId jsonExt dateUpdated
       canScreen canDecide canReopen canScore canRescore canReviewDocuments canReturn canResubmit
-      decisionPreview { decision ineligible pending unanswered changed problem }
+      decisionPreview { decision ineligible pending unanswered changed problem documents { label status } }
       individual { id uuid firstName lastName dob jsonExt }
       items(kind: "${ITEM_KIND_ELIGIBILITY}") {
         id uuid key label systemResult basis basisChanged officerResult evidence comment decidedBy decidedAt

@@ -62,7 +62,9 @@ export const HISTORY_SUBJECT_RETURN = "return";
 export const HISTORY_SUBJECT_DOCUMENT_PREFIX = "document:";
 // History fields left out: internal JSON, and users already shown in the "By" column
 export const HISTORY_HIDDEN_FIELDS = ["config_snapshot", "json_ext", "requested_by", "resubmitted_by", "reviewed_by", "decided_by"];
-// History fields whose values are codes, with the translation group naming them
+// History fields whose values are codes, with the translation group naming them; a document's own status has
+// document statuses (VERIFIED, REJECTED), not appraisal ones
+export const HISTORY_DOCUMENT_CODED_FIELDS = { status: "documentStatus" };
 export const HISTORY_CODED_FIELDS = { status: "status", previous_status: "status", stage: "stage", eligibility: "eligibility" };
 
 // Document check statuses (backend appraisal.models.DocumentReview.Status)

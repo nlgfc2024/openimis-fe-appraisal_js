@@ -7,7 +7,6 @@ import {
   ANSWER_FIELD_REASON,
   DOCUMENT_FIELD_STATUS,
   DOCUMENT_REJECTED,
-  DOCUMENT_VERIFIED,
   STATUS_RETURNED,
   EMPTY_VALUE,
   HISTORY_HIDDEN_FIELDS,
@@ -56,11 +55,14 @@ export function refusalCode(error) {
 }
 
 /** Changes in the history as "field: old -> new" lines, leaving out bookkeeping fields; format(field, value) names
- * coded values. */
-export function describeChanges(changes, format = (field, value) => value) {
+ * coded values and fieldName(field) the field. */
+export function describeChanges(changes, format = (field, value) => value, fieldName = humanize) {
   return parseJsonList(changes)
     .filter(({ field }) => !HISTORY_HIDDEN_FIELDS.includes(field))
-    .map(({ field, old, new: value }) => `${field}: ${show(old, field, format)} → ${show(value, field, format)}`);
+    .map(
+      ({ field, old, new: value }) =>
+        `${fieldName(field)}: ${show(old, field, format)} → ${show(value, field, format)}`,
+    );
 }
 
 function parseJsonList(value) {
@@ -149,9 +151,8 @@ export function openReturn(appraisal) {
   return (appraisal.returns || []).find((item) => item.isOpen) || null;
 }
 
-/** Required documents not verified and rejected ones: [{label, status}] (backend documents_problems). */
-export function documentProblems(documents) {
-  return (documents || [])
-    .filter((doc) => doc.status === DOCUMENT_REJECTED || (doc.required && doc.status !== DOCUMENT_VERIFIED))
-    .map((doc) => ({ label: doc.label, status: doc.status }));
+/** An application's coded answer for display, e.g. "digital_ict" as "Digital ict". */
+export function humanize(value) {
+  const text = String(value ?? "").replace(/_/g, " ").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }

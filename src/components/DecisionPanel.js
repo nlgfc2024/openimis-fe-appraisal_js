@@ -5,19 +5,9 @@ import { useIntl } from "react-intl";
 
 import { APPRAISAL_MODULE_NAME } from "../constants";
 import useAppraisalStyles from "../styles";
-import { documentProblems, lastReopening, refusalCode } from "../util/appraisal";
+import { lastReopening, refusalCode } from "../util/appraisal";
 
-function DecisionPanel({
-  appraisal,
-  items,
-  documents,
-  documentsComplete,
-  canDecide,
-  saving,
-  error,
-  onDecide,
-  onOpenDocuments,
-}) {
+function DecisionPanel({ appraisal, items, documentsComplete, canDecide, saving, error, onDecide, onOpenDocuments }) {
   const classes = useAppraisalStyles();
   const modulesManager = useModulesManager();
   const { formatMessage, formatMessageWithValues } = useTranslations(APPRAISAL_MODULE_NAME, modulesManager);
@@ -26,7 +16,8 @@ function DecisionPanel({
   const preview = appraisal?.decisionPreview || {};
   const unanswered = preview.unanswered || [];
   const changed = preview.changed || [];
-  const missingDocuments = documentsComplete === false ? documentProblems(documents) : [];
+  // The backend's list, by the rule the decision checks (decisionPreview.documents)
+  const missingDocuments = documentsComplete === false ? preview.documents || [] : [];
   const reopened = lastReopening(appraisal);
   const labels = (keys) => keys.map((key) => items.find((item) => item.key === key)?.label || key).join(", ");
   if (!canDecide) return null;
@@ -85,7 +76,13 @@ function DecisionPanel({
             description={formatMessageWithValues("decision.documents", {
               count: missingDocuments.length,
               link: (text) => (
-                <Link key="documents" component="button" variant="subtitle1" underline="always" onClick={onOpenDocuments}>
+                <Link
+                  key="documents"
+                  component="button"
+                  variant="subtitle1"
+                  underline="always"
+                  onClick={onOpenDocuments}
+                >
                   {text}
                 </Link>
               ),

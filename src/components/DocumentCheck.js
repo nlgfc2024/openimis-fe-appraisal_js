@@ -18,7 +18,6 @@ import {
   REF_APPLICANT_DOCUMENTS,
 } from "../constants";
 import useAppraisalStyles from "../styles";
-import { documentProblems } from "../util/appraisal";
 import StatCard from "./StatCard";
 
 function DocumentReviewActions({ review, canReview, saving, error, onVerify, onReject }) {
@@ -70,7 +69,8 @@ function DocumentCheck({ appraisal, canReview, saving, error, onVerify, onReject
   const intl = useIntl();
   const { formatMessage, formatMessageWithValues } = useTranslations(APPRAISAL_MODULE_NAME, modulesManager);
   const documents = appraisal.documents || [];
-  const problems = documentProblems(documents);
+  // What keeps the check open, from the backend by the rule the decision checks
+  const problems = appraisal.decisionPreview?.documents || [];
   const count = (status) => documents.filter((doc) => doc.status === status).length;
   const reviewOf = (document) => documents.find((doc) => doc.documentId === document.id);
 

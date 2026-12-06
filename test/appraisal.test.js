@@ -46,14 +46,20 @@ test("parseJson and describeChanges", () => {
     { field: "officer_result", old: null, new: "YES" },
     { field: "basis", old: { a: 1 }, new: { a: 2 } },
   ]);
-  assert.deepStrictEqual(describeChanges(changes), ["officer_result: — → YES", 'basis: {"a":1} → {"a":2}']);
+  // Field names read as words unless named (the history passes its translations)
+  assert.deepStrictEqual(describeChanges(changes), ["Officer result: — → YES", 'Basis: {"a":1} → {"a":2}']);
+  assert.deepStrictEqual(
+    describeChanges(changes, undefined, (field) => field.toUpperCase())[0],
+    "OFFICER_RESULT: — → YES",
+  );
   const hidden = JSON.stringify([
     { field: "config_snapshot", old: {}, new: { round: "R1" } },
     { field: "status", old: "RETURNED", new: "DESK_SCREENING" },
   ]);
-  assert.deepStrictEqual(describeChanges(hidden, (field, value) => (field === "status" ? value.toLowerCase() : value)), [
-    "status: returned → desk_screening",
-  ]);
+  assert.deepStrictEqual(
+    describeChanges(hidden, (field, value) => (field === "status" ? value.toLowerCase() : value)),
+    ["Status: returned → desk_screening"],
+  );
 });
 
 test("scoreProblem asks for a value and the evidence", () => {
@@ -81,7 +87,7 @@ test("shortlistRun and formatPoints", () => {
 });
 
 test("document reviews and returns", () => {
-  const { documentReviewProblem, documentProblems, openReturn, returnProblem } = require("../src/util/appraisal");
+  const { documentReviewProblem, openReturn, returnProblem } = require("../src/util/appraisal");
   assert.strictEqual(documentReviewProblem({}), "status");
   assert.strictEqual(documentReviewProblem({ status: "REJECTED", comment: " " }), "comment");
   assert.strictEqual(documentReviewProblem({ status: "REJECTED", comment: "Blurred" }), null);
@@ -92,16 +98,6 @@ test("document reviews and returns", () => {
   const open = { isOpen: true, reason: "Missing" };
   assert.strictEqual(openReturn({ status: "RETURNED", returns: [{ isOpen: false }, open] }), open);
   assert.strictEqual(openReturn({ status: "DESK_SCREENING", returns: [open] }), null);
-  const docs = [
-    { label: "ID", required: true, status: "VERIFIED" },
-    { label: "Statement", required: true, status: "OUTSTANDING" },
-    { label: "Other", required: false, status: "REJECTED" },
-    { label: "Extra", required: false, status: "SUBMITTED" },
-  ];
-  assert.deepStrictEqual(documentProblems(docs), [
-    { label: "Statement", status: "OUTSTANDING" },
-    { label: "Other", status: "REJECTED" },
-  ]);
 });
 
 test("awaitingPoints lists the score items without points that count", () => {
