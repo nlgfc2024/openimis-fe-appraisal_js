@@ -9,6 +9,10 @@ const {
   scoreProblem,
   shortlistRun,
   describeChanges,
+  describeShortlistGroups,
+  humanize,
+  isAwaitingApproval,
+  latestApproval,
   parseJson,
   proposal,
   refusalCode,
@@ -16,6 +20,8 @@ const {
   awaitingPoints,
   shortlistClosed,
 } = require("../src/util/appraisal");
+
+const item = (key, result, extra = {}) => ({ key, result, basisChanged: false, ...extra });
 
 test("answerProblem mirrors the backend rules", () => {
   assert.strictEqual(answerProblem({}), "result");
@@ -100,14 +106,37 @@ test("document reviews and returns", () => {
   assert.strictEqual(openReturn({ status: "DESK_SCREENING", returns: [open] }), null);
 });
 
+test("approvals and report helpers", () => {
+  assert.strictEqual(latestApproval([]), null);
+  const approval = latestApproval([
+    { status: "PENDING", summary: '{"shortlisted": 2}' },
+    { status: "REJECTED", summary: "{}" },
+  ]);
+  assert.deepStrictEqual(approval.summary, { shortlisted: 2 });
+  assert.strictEqual(isAwaitingApproval(approval), true);
+  assert.strictEqual(isAwaitingApproval({ status: "APPROVED" }), false);
+  assert.strictEqual(isAwaitingApproval(null), false);
+  assert.strictEqual(
+    describeShortlistGroups(
+      [
+        { group: "blantyre", ranked: 2, shortlisted: 1 },
+        { group: null, ranked: 3, shortlisted: 3 },
+      ],
+      "All",
+      ({ group, shortlisted, ranked }) => `${group} ${shortlisted}/${ranked}`,
+    ),
+    "Blantyre 1/2, All 3/3",
+  );
+  assert.strictEqual(humanize("digital_ict"), "Digital ict");
+  assert.strictEqual(humanize(""), "");
+});
+
 test("awaitingPoints lists the score items without points that count", () => {
-  const items = [
-    { key: "a", points: "15.00" },
-    { key: "b", points: null },
-    { key: "c" },
-    { key: "d", points: "0.00" },
-  ];
-  assert.deepStrictEqual(awaitingPoints(items).map((item) => item.key), ["b", "c"]);
+  const items = [{ key: "a", points: "15.00" }, { key: "b", points: null }, { key: "c" }, { key: "d", points: "0.00" }];
+  assert.deepStrictEqual(
+    awaitingPoints(items).map((item) => item.key),
+    ["b", "c"],
+  );
   assert.deepStrictEqual(awaitingPoints(undefined), []);
 });
 

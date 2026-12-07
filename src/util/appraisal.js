@@ -1,5 +1,6 @@
 import {
   ANSWER_FIELD_COMMENT,
+  APPROVAL_PENDING,
   ANSWER_FIELD_EVIDENCE,
   ANSWER_FIELD_VALUE,
   ANSWER_FIELD_RESULT,
@@ -151,8 +152,31 @@ export function openReturn(appraisal) {
   return (appraisal.returns || []).find((item) => item.isOpen) || null;
 }
 
+/** The latest approval of a list (newest first from the backend), with its summary read. */
+export function latestApproval(approvals) {
+  const approval = (approvals || [])[0];
+  return approval ? { ...approval, summary: parseJson(approval.summary) } : null;
+}
+
+/** Whether a change is awaiting a supervisor. */
+export function isAwaitingApproval(approval) {
+  return approval?.status === APPROVAL_PENDING;
+}
+
+/** Shortlist groups as one line, e.g. "Blantyre 1 of 2, Zomba 1 of 1": formatCount({group, shortlisted, ranked})
+ * words each group (a translation), overall labels the places outside the groups. */
+export function describeShortlistGroups(groups, overall, formatCount) {
+  return (groups || [])
+    .map((group) =>
+      formatCount({ group: groupLabel(group.group) ?? overall, shortlisted: group.shortlisted, ranked: group.ranked }),
+    )
+    .join(", ");
+}
+
 /** An application's coded answer for display, e.g. "digital_ict" as "Digital ict". */
 export function humanize(value) {
-  const text = String(value ?? "").replace(/_/g, " ").trim();
+  const text = String(value ?? "")
+    .replace(/_/g, " ")
+    .trim();
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }
