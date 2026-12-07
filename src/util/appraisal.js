@@ -3,7 +3,13 @@ import {
   ANSWER_FIELD_EVIDENCE,
   ANSWER_FIELD_VALUE,
   ANSWER_FIELD_RESULT,
+  ANSWER_FIELD_ACTION,
+  ANSWER_FIELD_REASON,
+  DOCUMENT_FIELD_STATUS,
+  DOCUMENT_REJECTED,
+  STATUS_RETURNED,
   EMPTY_VALUE,
+  HISTORY_HIDDEN_FIELDS,
   JSON_EXT_REOPENED,
   RESULT_NO,
   RESULT_PENDING,
@@ -48,9 +54,15 @@ export function refusalCode(error) {
   return match ? match[1] : null;
 }
 
-/** Changes in the history as "field: old -> new" lines, leaving out bookkeeping fields. */
-export function describeChanges(changes) {
-  return parseJsonList(changes).map(({ field, old, new: value }) => `${field}: ${show(old)} → ${show(value)}`);
+/** Changes in the history as "field: old -> new" lines, leaving out bookkeeping fields; format(field, value) names
+ * coded values and fieldName(field) the field. */
+export function describeChanges(changes, format = (field, value) => value, fieldName = humanize) {
+  return parseJsonList(changes)
+    .filter(({ field }) => !HISTORY_HIDDEN_FIELDS.includes(field))
+    .map(
+      ({ field, old, new: value }) =>
+        `${fieldName(field)}: ${show(old, field, format)} → ${show(value, field, format)}`,
+    );
 }
 
 function parseJsonList(value) {
@@ -63,9 +75,10 @@ function parseJsonList(value) {
   }
 }
 
-function show(value) {
+function show(value, field, format) {
   if (value === null || value === undefined || value === "") return EMPTY_VALUE;
-  return typeof value === "object" ? JSON.stringify(value) : String(value);
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(format(field, value));
 }
 
 /** What an officer's corrected value needs (backend appraisal.scoring.answer_score): a value, and the evidence
@@ -116,4 +129,30 @@ export function formatPoints(value) {
   if (value === null || value === undefined || value === "") return null;
   const number = Number(value);
   return Number.isNaN(number) ? String(value) : String(Math.round(number * 100) / 100);
+}
+
+/** What a document review needs (backend appraisal.documents.review_document): a reason to reject. */
+export function documentReviewProblem({ status, comment }) {
+  if (!status) return DOCUMENT_FIELD_STATUS;
+  if (status === DOCUMENT_REJECTED && !(comment || "").trim()) return ANSWER_FIELD_COMMENT;
+  return null;
+}
+
+/** What a return needs (backend appraisal.returns.return_appraisal): the reason and the action required. */
+export function returnProblem({ reason, actionRequired }) {
+  if (!(reason || "").trim()) return ANSWER_FIELD_REASON;
+  if (!(actionRequired || "").trim()) return ANSWER_FIELD_ACTION;
+  return null;
+}
+
+/** The appraisal's open return, when it is returned. */
+export function openReturn(appraisal) {
+  if (appraisal?.status !== STATUS_RETURNED) return null;
+  return (appraisal.returns || []).find((item) => item.isOpen) || null;
+}
+
+/** An application's coded answer for display, e.g. "digital_ict" as "Digital ict". */
+export function humanize(value) {
+  const text = String(value ?? "").replace(/_/g, " ").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }
