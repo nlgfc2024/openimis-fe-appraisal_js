@@ -3,11 +3,18 @@ const assert = require("node:assert/strict");
 
 const {
   answerProblem,
+  groupLabel,
+  shortlistGroup,
+  formatPoints,
+  scoreProblem,
+  shortlistRun,
   describeChanges,
-  lastReopening,
   parseJson,
   proposal,
   refusalCode,
+  lastReopening,
+  awaitingPoints,
+  shortlistClosed,
 } = require("../src/util/appraisal");
 
 test("answerProblem mirrors the backend rules", () => {
@@ -39,7 +46,78 @@ test("parseJson and describeChanges", () => {
     { field: "officer_result", old: null, new: "YES" },
     { field: "basis", old: { a: 1 }, new: { a: 2 } },
   ]);
-  assert.deepStrictEqual(describeChanges(changes), ["officer_result: — → YES", 'basis: {"a":1} → {"a":2}']);
+  // Field names read as words unless named (the history passes its translations)
+  assert.deepStrictEqual(describeChanges(changes), ["Officer result: — → YES", 'Basis: {"a":1} → {"a":2}']);
+  assert.deepStrictEqual(
+    describeChanges(changes, undefined, (field) => field.toUpperCase())[0],
+    "OFFICER_RESULT: — → YES",
+  );
+  const hidden = JSON.stringify([
+    { field: "config_snapshot", old: {}, new: { round: "R1" } },
+    { field: "status", old: "RETURNED", new: "DESK_SCREENING" },
+  ]);
+  assert.deepStrictEqual(
+    describeChanges(hidden, (field, value) => (field === "status" ? value.toLowerCase() : value)),
+    ["Status: returned → desk_screening"],
+  );
+});
+
+test("scoreProblem asks for a value and the evidence", () => {
+  assert.strictEqual(scoreProblem({ value: " ", evidence: "x" }), "value");
+  assert.strictEqual(scoreProblem({ value: null, evidence: "x" }), "value");
+  assert.strictEqual(scoreProblem({ value: "stable", evidence: " " }), "evidence");
+  assert.strictEqual(scoreProblem({ value: "30", evidence: "Registration certificate" }), null);
+});
+
+test("the shortlist group comes from the backend and reads as a label", () => {
+  assert.strictEqual(shortlistGroup({ shortlistGroup: "blantyre" }), "blantyre");
+  assert.strictEqual(shortlistGroup({}), null);
+  assert.strictEqual(groupLabel("blantyre"), "Blantyre");
+  assert.strictEqual(groupLabel("fast_track"), "Fast track");
+  assert.strictEqual(groupLabel(null), null);
+});
+
+test("shortlistRun and formatPoints", () => {
+  const run = { by: "Admin", at: "2026-11-24T10:00:00", groups: [{ group: "Zomba", places: 104 }] };
+  assert.deepStrictEqual(shortlistRun({ jsonExt: JSON.stringify({ shortlist: run }) }), run);
+  assert.strictEqual(shortlistRun({ jsonExt: "{}" }), null);
+  assert.strictEqual(formatPoints("31.00"), "31");
+  assert.strictEqual(formatPoints("12.50"), "12.5");
+  assert.strictEqual(formatPoints(null), null);
+});
+
+test("document reviews and returns", () => {
+  const { documentReviewProblem, openReturn, returnProblem } = require("../src/util/appraisal");
+  assert.strictEqual(documentReviewProblem({}), "status");
+  assert.strictEqual(documentReviewProblem({ status: "REJECTED", comment: " " }), "comment");
+  assert.strictEqual(documentReviewProblem({ status: "REJECTED", comment: "Blurred" }), null);
+  assert.strictEqual(documentReviewProblem({ status: "VERIFIED" }), null);
+  assert.strictEqual(returnProblem({ reason: "", actionRequired: "x" }), "reason");
+  assert.strictEqual(returnProblem({ reason: "x", actionRequired: " " }), "actionRequired");
+  assert.strictEqual(returnProblem({ reason: "x", actionRequired: "y" }), null);
+  const open = { isOpen: true, reason: "Missing" };
+  assert.strictEqual(openReturn({ status: "RETURNED", returns: [{ isOpen: false }, open] }), open);
+  assert.strictEqual(openReturn({ status: "DESK_SCREENING", returns: [open] }), null);
+});
+
+test("awaitingPoints lists the score items without points that count", () => {
+  const items = [
+    { key: "a", points: "15.00" },
+    { key: "b", points: null },
+    { key: "c" },
+    { key: "d", points: "0.00" },
+  ];
+  assert.deepStrictEqual(awaitingPoints(items).map((item) => item.key), ["b", "c"]);
+  assert.deepStrictEqual(awaitingPoints(undefined), []);
+});
+
+test("shortlistClosed reads who closed the round", () => {
+  assert.deepStrictEqual(shortlistClosed({ groups: [], closed: { by: "a", at: "2026-11-24T12:00:00" } }), {
+    by: "a",
+    at: "2026-11-24T12:00:00",
+  });
+  assert.strictEqual(shortlistClosed({ groups: [] }), null);
+  assert.strictEqual(shortlistClosed(null), null);
 });
 
 test("lastReopening reads the latest reopening from jsonExt", () => {

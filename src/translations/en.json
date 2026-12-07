@@ -19,7 +19,9 @@
     "dateUpdated": "Updated",
     "decision": "Decision",
     "nationalId": "National ID",
-    "koboId": "Kobo submission"
+    "koboId": "Kobo submission",
+    "rank": "Rank",
+    "documents": "Documents"
   },
   "filter": {
     "search": "Name or national ID",
@@ -89,6 +91,7 @@
     "comment": "Decision comment",
     "title": "Eligibility decision",
     "blocked": "Not yet",
+    "documents": "The document check is not complete: {count, plural, one {# document needs} other {# documents need}} review on the <link>Documents tab</link>.",
     "reopened": "Reopened from {decision} by {user} on {date}"
   },
   "history": {
@@ -98,7 +101,8 @@
     "changes": "Changes",
     "appraisal": "Appraisal",
     "created": "Created",
-    "none": "No changes yet."
+    "none": "No changes yet.",
+    "return": "Return for action"
   },
   "action": {
     "answer": "Answer",
@@ -107,11 +111,31 @@
     "save": "Save",
     "cancel": "Cancel",
     "refresh": "Refresh",
+    "score": "Score",
+    "rescore": "Rescore",
+    "scoreNow": "Score now",
+    "scoreRound": "Score the round",
+    "shortlist": "Run shortlist",
+    "ranking": "Ranking and shortlist",
+    "review": "Review",
+    "return": "Return for action",
+    "resubmit": "Resubmit",
+    "verify": "Verify",
+    "reject": "Reject",
+    "closeShortlist": "Close the round",
     "reopen": "Reopen the decision"
   },
   "mutation": {
     "answer": "Answer \"{item}\" for {applicant}",
     "decide": "Eligibility decision for {applicant}",
+    "score": "Score \"{item}\" for {applicant}",
+    "rescore": "Rescore {applicant}",
+    "scoreRound": "Score {programme} {round}",
+    "shortlist": "Shortlist {programme} {round}",
+    "reviewDocument": "{status} \"{document}\" for {applicant}",
+    "return": "Return {applicant} for action",
+    "resubmit": "Resubmit {applicant}",
+    "closeShortlist": "Close the {programme} {round} shortlist",
     "reopen": "Reopen the eligibility decision for {applicant}"
   },
   "refusal": {
@@ -124,8 +148,28 @@
     "clarification_required": "Say what needs clarifying.",
     "checklist_incomplete": "Every requirement needs an answer first.",
     "answers_changed": "Answer again the items whose application changed.",
+    "not_scorable": "This appraisal can't be scored in its current status.",
+    "nothing_to_shortlist": "There are no scored applicants in this round.",
+    "scores_changed": "Some applications changed since an officer set points: review them first.",
+    "scores_missing": "Some applicants have no score yet.",
+    "no_shortlist_rule": "The programme has no shortlist places configured.",
+    "documents_incomplete": "Verify every required document first.",
+    "rejection_reason_required": "Say why the document is rejected.",
+    "document_not_found": "This document is no longer part of the application.",
+    "invalid_document_status": "Choose Verified or Rejected.",
+    "not_returnable": "This appraisal can't be returned in its current status.",
+    "return_details_required": "Give the reason and the action required.",
+    "not_returned": "This appraisal is not returned for action.",
+    "shortlist_closed": "This round's shortlist is closed.",
+    "shortlist_outdated": "Some scored applicants aren't ranked yet: run the shortlist before closing the round.",
+    "individual_not_updated": "The shortlist outcome couldn't be saved on an applicant's record.",
     "not_reopenable": "Only an eligible or ineligible decision can be reopened, not one already scored or shortlisted.",
-    "reason_required": "Say why the decision is being corrected."
+    "reason_required": "Say why the decision is being corrected.",
+    "invalid_value": "This value can't be scored for this indicator.",
+    "round_not_configured": "The programme is no longer configured for this round.",
+    "not_configured": "The desk appraisal configuration is invalid; ask an administrator to fix it.",
+    "outside_quotas": "Some scored applicants match no group, so they can't be shortlisted. Add their group to the configuration, or reopen them and decide again.",
+    "individual_field_in_use": "An applicant already has other data in the field the outcome is written to; set another shortlist field in the configuration."
   },
   "emptyLabel": " ",
   "summary": {
@@ -149,7 +193,121 @@
     "checklist": "Eligibility checklist",
     "application": "Application",
     "documents": "Documents",
-    "history": "History"
+    "history": "History",
+    "score": "Desk score",
+    "returns": "Returns"
+  },
+  "score": {
+    "indicator": "Indicator",
+    "value": "From the application",
+    "system": "Points",
+    "officer": "Officer value",
+    "evidence": "Evidence / comment",
+    "decided": "Scored by",
+    "basisChanged": "Application changed since scored",
+    "yes": "Yes",
+    "no": "No",
+    "total": "Score (out of 100)",
+    "rank": "Rank in group",
+    "overridden": "Set by an officer",
+    "changed": "Application changed",
+    "none": "Not scored yet.",
+    "rescoreHelp": "Scoring reads the application's answers again; points set by an officer are kept.",
+    "awaiting": "Awaiting points",
+    "awaitingOfficer": "Needs an officer's value",
+    "awaitingTitle": "Values needed from an officer",
+    "awaitingItems": "No points yet for: {items}. The answer is missing or can't be scored, so an officer enters the value the evidence shows before the shortlist can run."
+  },
+  "scoreDialog": {
+    "system": "From the application: {value}, {points} of {max} points. {note}",
+    "basisChanged": "The application changed since this value was corrected.",
+    "evidenceHelp": "Required: the evidence or source checked",
+    "required": {
+      "value": "Enter the value the evidence shows.",
+      "evidence": "Record the evidence or source checked."
+    },
+    "value": "Value",
+    "valueHelp": "As the evidence shows it, e.g. 30 (months) or stable; the points follow from the scoring rules.",
+    "noValue": "no answer",
+    "noPoints": "no"
+  },
+  "ranking": {
+    "rank": "Rank in group",
+    "city": "Group",
+    "searcherResultsTitle": "{count, plural, one {# ranked applicant} other {# ranked applicants}}"
+  },
+  "shortlist": {
+    "title": "Ranking and shortlist",
+    "lastRun": "Last shortlist by {user}, {date}",
+    "notRun": "No shortlist has been run for this round yet.",
+    "group": "Group",
+    "overall": "Other places",
+    "places": "Places",
+    "ranked": "Ranked",
+    "shortlisted": "Shortlisted",
+    "confirmTitle": "Shortlist {programme} {round}?",
+    "confirmMessage": "Scored applicants are ranked by score, then submission time, and the round's places are filled group by group as configured. Running it again replaces the previous shortlist.",
+    "closeHelp": "Close the round once the shortlist is final: it can't be run again for this round, and later applications are scored but not ranked.",
+    "closed": "Closed by {user}, {date}: this round's shortlist is final.",
+    "closeConfirmTitle": "Close the {programme} {round} shortlist?",
+    "closeConfirmMessage": "The shortlisted and not shortlisted applicants keep their outcome and the shortlist can't be run again for this round. This can't be undone here.",
+    "round": "Round",
+    "roundOption": "{programme} {round} ({count, plural, one {# appraisal} other {# appraisals}})",
+    "roundCurrent": "{programme} {round}, the configured round ({count, plural, one {# appraisal} other {# appraisals}})",
+    "scoreConfirmTitle": "Score {programme} {round}?",
+    "scoreConfirmMessage": "Every eligible or scored application of the round is scored again from its answers. Values an officer corrected are kept."
+  },
+  "documents": {
+    "reviewed": "Reviewed by",
+    "required": "Required",
+    "optional": "Optional",
+    "verified": "Verified",
+    "toReview": "To review",
+    "rejected": "Rejected",
+    "outstanding": "Outstanding",
+    "complete": "Complete",
+    "incomplete": "Incomplete",
+    "problem": "{label} ({status})",
+    "toVerify": "{count, plural, one {# required document} other {# required documents}} still to verify",
+    "review": "Review",
+    "reviewedAs": "{status} by {user}",
+    "notReviewed": "Not reviewed yet"
+  },
+  "documentStatus": {
+    "SUBMITTED": "Submitted",
+    "VERIFIED": "Verified",
+    "REJECTED": "Rejected",
+    "OUTSTANDING": "Outstanding"
+  },
+  "returns": {
+    "returned": "Returned by",
+    "stage": "Stage",
+    "reason": "Reason",
+    "actionRequired": "Action required",
+    "resubmitted": "Resubmitted by",
+    "note": "Resubmission note",
+    "open": "Awaiting the applicant",
+    "none": "This appraisal has not been returned for action.",
+    "banner": "Returned for action by {user}, {date}",
+    "bannerDetails": "{reason} Action required: {action}"
+  },
+  "returnDialog": {
+    "title": "Return {applicant} for action",
+    "help": "The appraisal pauses until the applicant provides what is asked; a new Kobo application resubmits it automatically.",
+    "required": {
+      "reason": "Give the reason for returning.",
+      "actionRequired": "Say what the applicant must do."
+    }
+  },
+  "resubmitDialog": {
+    "title": "Resubmit for appraisal",
+    "help": "The appraisal goes back to the stage it was returned from."
+  },
+  "rejectDialog": {
+    "title": "Reject {document}",
+    "reason": "Reason",
+    "help": "What is wrong with the document; the applicant is told when the appraisal is returned for action.",
+    "required": "Say why the document is rejected."
   },
   "reopen": {
     "title": "Reopen the decision - {applicant}",
@@ -157,5 +315,33 @@
     "reason": "Reason",
     "reasonHelp": "Why the decision is being corrected; it is kept with the appraisal.",
     "required": "Give the reason for reopening."
+  },
+  "historyField": {
+    "stage": "Stage",
+    "status": "Status",
+    "eligibility": "Eligibility",
+    "score": "Score",
+    "rank": "Rank",
+    "system_result": "System answer",
+    "system_points": "System points",
+    "basis": "Based on",
+    "basis_changed": "Application changed",
+    "officer_result": "Officer's answer",
+    "officer_points": "Officer's points",
+    "evidence": "Evidence",
+    "comment": "Comment",
+    "decided_at": "Decided on",
+    "reviewed_at": "Reviewed on",
+    "previous_status": "Status before the return",
+    "reason": "Reason",
+    "action_required": "Action required",
+    "returned_at": "Returned on",
+    "resubmitted_at": "Resubmitted on",
+    "resubmission_note": "Resubmission note",
+    "kind": "Kind",
+    "requested_at": "Asked on",
+    "outcome": "Outcome",
+    "is_open": "Open",
+    "document": "Document"
   }
 }
