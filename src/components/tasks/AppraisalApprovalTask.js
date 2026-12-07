@@ -12,12 +12,13 @@ function ApprovalTaskDetails({ summary }) {
     return formatMessageWithValues("shortlist.proposed", {
       shortlisted: summary.shortlisted,
       ranked: summary.ranked,
-      groups: describeShortlistGroups(summary.groups, formatMessage("shortlist.overall")),
+      groups: describeShortlistGroups(summary.groups, formatMessage("shortlist.overall"), (values) =>
+        formatMessageWithValues("shortlist.groupCount", values),
+      ),
     });
   }
   return formatMessageWithValues(summary?.comment ? "task.decisionWithComment" : "task.decision", {
     applicant: summary?.applicant,
-    nationalId: summary?.national_id || "",
     decision: summary?.decision ? formatMessage(`eligibility.${summary.decision}`) : "",
     comment: summary?.comment,
   });

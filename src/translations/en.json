@@ -342,8 +342,8 @@
     "change": "Change",
     "details": "Details",
     "requestedBy": "Asked by",
-    "decision": "{applicant} {nationalId}: {decision}",
-    "decisionWithComment": "{applicant} {nationalId}: {decision} ({comment})"
+    "decision": "{applicant}: {decision}",
+    "decisionWithComment": "{applicant}: {decision} ({comment})"
   },
   "report": {
     "title": "Desk appraisal report",
